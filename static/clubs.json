@@ -1,0 +1,144 @@
+{
+  "profiles": [
+    {
+      "id": "aeromodelling",
+      "club_name": "Aeromodelling Club",
+      "secretary": {
+        "name": "Nalin Angrish",
+        "entry_number": "2023MEB1360",
+        "phone_number": ""
+      },
+      "representative": {
+        "name": "Kian Sparrow",
+        "entry_number": "2024EPB1268",
+        "phone_number": ""
+      }
+    },
+    {
+      "id": "automotive",
+      "club_name": "Automotive Club",
+      "secretary": {
+        "name": "T Adil",
+        "entry_number": "2023MEB1389",
+        "phone_number": ""
+      },
+      "representative": {
+        "name": "Aryan Deshmukh",
+        "entry_number": "2024MMB1404",
+        "phone_number": ""
+      }
+    },
+    {
+      "id": "cim",
+      "club_name": "CIM Club",
+      "secretary": {
+        "name": "Himanshu Verma",
+        "entry_number": "2023MEB1347",
+        "phone_number": ""
+      },
+      "representative": {
+        "name": "Varun Choudhary",
+        "entry_number": "2024MEB1398",
+        "phone_number": ""
+      }
+    },
+    {
+      "id": "coding",
+      "club_name": "Coding Club",
+      "secretary": {
+        "name": "Shubham Aggarwal",
+        "entry_number": "2023CSB1162",
+        "phone_number": ""
+      },
+      "representative": {
+        "name": "Tanishq",
+        "entry_number": "2024MCB1314",
+        "phone_number": ""
+      }
+    },
+    {
+      "id": "fincom",
+      "club_name": "FinCom",
+      "secretary": {
+        "name": "Lavanya Lahane",
+        "entry_number": "2023EPB1271",
+        "phone_number": ""
+      },
+      "representative": {
+        "name": "Aviral Vohra",
+        "entry_number": "2024EEB1190",
+        "phone_number": ""
+      }
+    },
+    {
+      "id": "iotacluster",
+      "club_name": "Iota Cluster",
+      "secretary": {
+        "name": "Yugam Bhatt",
+        "entry_number": "2023AIB1020",
+        "phone_number": ""
+      },
+      "representative": {
+        "name": "Dedeep Vasireddy",
+        "entry_number": "2024MEB1337",
+        "phone_number": ""
+      }
+    },
+    {
+      "id": "monochrome",
+      "club_name": "Monochrome",
+      "secretary": {
+        "name": "Akshit Choudhary",
+        "entry_number": "2023MMB1406",
+        "phone_number": ""
+      },
+      "representative": {
+        "name": "Hansika Soni",
+        "entry_number": "2024CEB1032",
+        "phone_number": ""
+      }
+    },
+    {
+      "id": "robotics",
+      "club_name": "Robotics Club",
+      "secretary": {
+        "name": "Aman Mittal",
+        "entry_number": "2023EEB1182",
+        "phone_number": ""
+      },
+      "representative": {
+        "name": "Harshit Kalra",
+        "entry_number": "2024EEB1202",
+        "phone_number": ""
+      }
+    },
+    {
+      "id": "softcom",
+      "club_name": "SoftCom",
+      "secretary": {
+        "name": "Keshav Arora",
+        "entry_number": "2023CHB1070",
+        "phone_number": ""
+      },
+      "representative": {
+        "name": "Rujul Matta",
+        "entry_number": "2024EPB1277",
+        "phone_number": ""
+      }
+    },
+    {
+      "id": "zenith",
+      "club_name": "Zenith Club",
+      "secretary": {
+        "name": "Kshitij Kumar",
+        "entry_number": "2023EPB1270",
+        "phone_number": ""
+      },
+      "representative": {
+        "name": "Amey Kemkar",
+        "entry_number": "2024MEB1328",
+        "phone_number": ""
+      }
+    }
+  ]
+}
