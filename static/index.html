@@ -1,72 +1,651 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BOM Costing Portal</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css" />
-</head>
-<body>
-  <div class="bg-grid"></div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BOM Costing Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Serif:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-0: #05070d;
+        --bg-1: #101523;
+        --bg-2: #171f33;
+        --card: rgba(20, 26, 42, 0.84);
+        --card-border: rgba(138, 165, 255, 0.28);
+        --ink: #eaf0ff;
+        --muted: #9fb0d8;
+        --accent: #3d7bff;
+        --accent-2: #17d1c0;
+        --warn: #ff6a6a;
+        --ok: #43d98a;
+        --shadow: rgba(2, 6, 14, 0.6);
+      }
 
-  <main class="portal-shell">
-    <section class="intro-card reveal">
-      <p class="eyebrow">BudgetMan</p>
-      <h1>Parts List to Costing Report</h1>
-      <p class="intro-copy">
-        Upload a CSV containing part name, quantity, and product link. The portal scrapes each page,
-        captures screenshots, and generates a multi-page report.
-      </p>
-      <div class="pill-row">
-        <span class="pill">Budget summary first</span>
-        <span class="pill">Detailed component pages</span>
-        <span class="pill">PDF export</span>
-      </div>
-    </section>
+      * {
+        box-sizing: border-box;
+      }
 
-    <section class="upload-card reveal delay-1">
-      <form id="upload-form" class="upload-form">
-        <label class="field-label" for="project-name">Project name</label>
-        <input id="project-name" name="project_name" type="text" placeholder="Enter project name" required />
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Space Grotesk", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(
+            circle at 12% 14%,
+            rgba(64, 107, 255, 0.28),
+            transparent 34%
+          ),
+          radial-gradient(
+            circle at 88% 8%,
+            rgba(23, 209, 192, 0.18),
+            transparent 30%
+          ),
+          linear-gradient(130deg, var(--bg-2), var(--bg-1) 42%, var(--bg-0));
+        overflow-x: hidden;
+      }
 
-        <label class="field-label" for="club-profile">Club profile</label>
-        <select id="club-profile" name="club_profile_id" required>
-          <option value="" selected>Loading club profiles...</option>
-        </select>
+      .bg-grid {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(180, 197, 255, 0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(180, 197, 255, 0.06) 1px, transparent 1px);
+        background-size: 26px 26px;
+        mask-image: radial-gradient(
+          circle at center,
+          black 48%,
+          transparent 90%
+        );
+      }
 
-        <article id="club-preview" class="club-preview" hidden>
-          <div class="club-logos" id="club-logos"></div>
-          <h2 id="club-title"></h2>
-          <div class="club-contacts">
-            <div>
-              <h3>Club Secretary</h3>
-              <p id="club-secretary"></p>
+      .portal-shell {
+        width: min(1100px, 92vw);
+        margin: 2.2rem auto;
+        display: grid;
+        grid-template-columns: 1.06fr 0.94fr;
+        gap: 1.2rem;
+      }
+
+      .intro-card,
+      .upload-card {
+        background: var(--card);
+        border: 1px solid var(--card-border);
+        border-radius: 18px;
+        box-shadow: 0 24px 45px var(--shadow);
+        backdrop-filter: blur(8px);
+        padding: 1.9rem;
+      }
+
+      .eyebrow {
+        display: inline-block;
+        margin: 0 0 0.8rem;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #95bcff;
+      }
+
+      h1 {
+        margin: 0 0 0.8rem;
+        font-family: "IBM Plex Serif", serif;
+        font-size: clamp(1.7rem, 3vw, 2.45rem);
+        line-height: 1.2;
+      }
+
+      .intro-copy {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .pill-row {
+        margin-top: 1.4rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.58rem;
+      }
+
+      .pill {
+        font-size: 0.82rem;
+        border: 1px solid rgba(158, 188, 255, 0.35);
+        border-radius: 999px;
+        padding: 0.4rem 0.72rem;
+        color: #dbe7ff;
+        background: rgba(67, 105, 216, 0.22);
+      }
+
+      .upload-form {
+        display: grid;
+        gap: 0.72rem;
+      }
+
+      .club-preview {
+        margin-bottom: 0.8rem;
+        border: 1px solid rgba(151, 179, 255, 0.3);
+        border-radius: 12px;
+        background: rgba(30, 40, 62, 0.7);
+        padding: 0.9rem;
+      }
+
+      .club-logos {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .club-logos img {
+        width: min(190px, 72%);
+        max-height: 122px;
+        object-fit: contain;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(155, 180, 255, 0.28);
+      }
+
+      .club-preview h2 {
+        margin: 0.8rem 0 0.2rem;
+        font-size: 1.1rem;
+      }
+
+      .club-preview p {
+        margin: 0;
+        color: var(--muted);
+        white-space: pre-line;
+        line-height: 1.45;
+      }
+
+      .club-contacts {
+        margin-top: 0.8rem;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.8rem;
+      }
+
+      .club-contacts h3 {
+        margin: 0 0 0.15rem;
+        font-size: 0.9rem;
+        color: #d6e4ff;
+      }
+
+      .field-label {
+        font-size: 0.94rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      input[type="file"],
+      input[type="text"],
+      select {
+        width: 100%;
+        border: 1px solid rgba(154, 179, 255, 0.36);
+        border-radius: 10px;
+        background: rgba(16, 22, 38, 0.88);
+        color: var(--ink);
+        padding: 0.68rem;
+        font: inherit;
+      }
+
+      input[type="file"]::file-selector-button {
+        border: 1px solid rgba(154, 179, 255, 0.36);
+        border-radius: 8px;
+        background: rgba(65, 93, 169, 0.45);
+        color: #f0f4ff;
+        padding: 0.35rem 0.6rem;
+        margin-right: 0.7rem;
+        cursor: pointer;
+      }
+
+      button {
+        margin-top: 0.76rem;
+        border: 0;
+        border-radius: 12px;
+        background: linear-gradient(
+          115deg,
+          var(--accent),
+          #4ca9ff 58%,
+          var(--accent-2)
+        );
+        color: #081224;
+        font-family: "Space Grotesk", sans-serif;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        padding: 0.92rem 1rem;
+        cursor: pointer;
+        transition:
+          transform 150ms ease,
+          box-shadow 150ms ease;
+      }
+
+      button:hover:enabled {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px rgba(30, 90, 255, 0.35);
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .status {
+        min-height: 1.2rem;
+        margin-top: 1rem;
+        font-weight: 600;
+      }
+
+      .status.pending {
+        color: #8fbcff;
+      }
+
+      .status.success {
+        color: var(--ok);
+      }
+
+      .status.error {
+        color: var(--warn);
+      }
+
+      .format-hint {
+        margin-top: 1.4rem;
+        border-top: 1px dashed rgba(161, 185, 255, 0.35);
+        padding-top: 1rem;
+      }
+
+      .format-hint h2 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .format-hint p {
+        margin: 0.45rem 0 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(14px);
+        animation: rise-in 680ms cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+      }
+
+      .delay-1 {
+        animation-delay: 140ms;
+      }
+
+      @keyframes rise-in {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 920px) {
+        .portal-shell {
+          grid-template-columns: 1fr;
+          margin: 1.1rem auto 1.8rem;
+        }
+
+        .intro-card,
+        .upload-card {
+          padding: 1.35rem;
+        }
+
+        .club-contacts {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-grid"></div>
+
+    <main class="portal-shell">
+      <section class="intro-card reveal">
+        <p class="eyebrow">BudgetMan</p>
+        <h1>Parts List to Costing Report</h1>
+        <p class="intro-copy">
+          Upload a CSV containing part name, quantity, and product link. The
+          portal scrapes each page, captures screenshots, and generates a
+          multi-page report.
+        </p>
+        <div class="pill-row">
+          <span class="pill">Budget summary first</span>
+          <span class="pill">Detailed component pages</span>
+          <span class="pill">PDF export</span>
+        </div>
+      </section>
+
+      <section class="upload-card reveal delay-1">
+        <form id="upload-form" class="upload-form">
+          <label class="field-label" for="project-name">Project name</label>
+          <input
+            id="project-name"
+            name="project_name"
+            type="text"
+            placeholder="Enter project name"
+            required
+          />
+
+          <label class="field-label" for="club-profile">Club profile</label>
+          <select id="club-profile" name="club_profile_id" required>
+            <option value="" selected>Loading club profiles...</option>
+          </select>
+
+          <article id="club-preview" class="club-preview" hidden>
+            <div class="club-logos" id="club-logos"></div>
+            <h2 id="club-title"></h2>
+            <div class="club-contacts">
+              <div>
+                <h3>Club Secretary</h3>
+                <p id="club-secretary"></p>
+              </div>
+              <div>
+                <h3>Club Representative</h3>
+                <p id="club-representative"></p>
+              </div>
             </div>
-            <div>
-              <h3>Club Representative</h3>
-              <p id="club-representative"></p>
-            </div>
-          </div>
+          </article>
+
+          <label class="field-label" for="csv-file">BOM CSV file</label>
+          <input id="csv-file" name="file" type="file" accept=".csv" required />
+
+          <button id="submit-btn" type="submit">Generate report</button>
+        </form>
+
+        <div id="status" class="status" aria-live="polite"></div>
+
+        <article class="format-hint">
+          <h2>CSV headers required</h2>
+          <p>
+            <strong>name, url, quantity</strong> are mandatory. Extra columns
+            are included in the detailed table.
+          </p>
         </article>
+      </section>
+    </main>
 
-        <label class="field-label" for="csv-file">BOM CSV file</label>
-        <input id="csv-file" name="file" type="file" accept=".csv" required />
+    <script>
+      const form = document.getElementById("upload-form");
+      const fileInput = document.getElementById("csv-file");
+      const projectNameInput = document.getElementById("project-name");
+      const clubProfileInput = document.getElementById("club-profile");
+      const submitBtn = document.getElementById("submit-btn");
+      const statusNode = document.getElementById("status");
 
-        <button id="submit-btn" type="submit">Generate report</button>
-      </form>
+      const clubPreview = document.getElementById("club-preview");
+      const clubLogos = document.getElementById("club-logos");
+      const clubTitle = document.getElementById("club-title");
+      const clubSecretary = document.getElementById("club-secretary");
+      const clubRepresentative = document.getElementById("club-representative");
 
-      <div id="status" class="status" aria-live="polite"></div>
+      let profiles = [];
 
-      <article class="format-hint">
-        <h2>CSV headers required</h2>
-        <p><strong>name, url, quantity</strong> are mandatory. Extra columns are included in the detailed table.</p>
-      </article>
-    </section>
-  </main>
+      function appUrl(relativePath) {
+        const basePath = window.location.pathname.endsWith("/")
+          ? window.location.pathname
+          : `${window.location.pathname}/`;
+        const cleanRelative = String(relativePath || "").replace(/^\/+/, "");
+        return new URL(cleanRelative, `${window.location.origin}${basePath}`).toString();
+      }
 
-  <script src="/static/app.js"></script>
-</body>
+      function setStatus(message, type = "") {
+        statusNode.className = `status ${type}`.trim();
+        statusNode.textContent = message;
+      }
+
+      function resolveLogoPath(rawPath) {
+        const text = String(rawPath || "").trim();
+        if (!text) {
+          return "";
+        }
+
+        if (
+          text.startsWith("http://") ||
+          text.startsWith("https://") ||
+          text.startsWith("/")
+        ) {
+          return text;
+        }
+
+        let normalized = text.replace(/\\/g, "/");
+        if (!/\.[a-z0-9]+$/i.test(normalized)) {
+          normalized = `${normalized}.png`;
+        }
+
+        if (normalized.startsWith("clubs/")) {
+          return `/static/${normalized}`;
+        }
+        if (normalized.startsWith("static/")) {
+          return `/${normalized}`;
+        }
+
+        return `/static/clubs/${normalized}`;
+      }
+
+      function normalizeOfficer(rawOfficer) {
+        const officer =
+          rawOfficer && typeof rawOfficer === "object" ? rawOfficer : {};
+        return {
+          name: String(officer.name || "").trim(),
+          entry_number: String(
+            officer.entry_number ||
+              officer.entry_no ||
+              officer.roll_no ||
+              officer.id ||
+              "",
+          ).trim(),
+          phone_number: String(
+            officer.phone_number || officer.phone || officer.contact || "",
+          ).trim(),
+        };
+      }
+
+      function normalizeProfile(rawProfile) {
+        const profile =
+          rawProfile && typeof rawProfile === "object" ? rawProfile : {};
+        const id = String(profile.id || "").trim();
+        return {
+          id,
+          club_name: String(profile.club_name || profile.name || "").trim(),
+          club_logo_url: id ? appUrl(`static/clubs/${id}.png`) : "",
+          secretary: normalizeOfficer(
+            profile.secretary || profile.club_secretary,
+          ),
+          representative: normalizeOfficer(
+            profile.representative || profile.club_representative,
+          ),
+        };
+      }
+
+      function profileOptionLabel(profile) {
+        return profile.club_name || "Club Profile";
+      }
+
+      function formatOfficer(officer) {
+        return (
+          [officer.name, officer.entry_number, officer.phone_number]
+            .map((value) => String(value || "").trim())
+            .filter(Boolean)
+            .join("\n") || "-"
+        );
+      }
+
+      function renderClubLogo(clubLogoUrl) {
+        clubLogos.innerHTML = "";
+        const src = String(clubLogoUrl || "").trim();
+        if (!src) {
+          return;
+        }
+
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "Club logo";
+        img.loading = "lazy";
+        clubLogos.appendChild(img);
+      }
+
+      function renderSelectedProfile(profileId) {
+        const selected = profiles.find((item) => item.id === profileId);
+        if (!selected) {
+          clubPreview.hidden = true;
+          return;
+        }
+
+        clubTitle.textContent = selected.club_name || "Club";
+        clubSecretary.textContent = formatOfficer(selected.secretary);
+        clubRepresentative.textContent = formatOfficer(selected.representative);
+        renderClubLogo(selected.club_logo_url);
+
+        clubPreview.hidden = false;
+      }
+
+      function setProfileOptions() {
+        clubProfileInput.innerHTML = "";
+
+        if (!profiles.length) {
+          const option = document.createElement("option");
+          option.value = "";
+          option.textContent = "No club profile available";
+          clubProfileInput.appendChild(option);
+          clubProfileInput.disabled = true;
+          submitBtn.disabled = false;
+          return;
+        }
+
+        profiles.forEach((profile) => {
+          const option = document.createElement("option");
+          option.value = profile.id;
+          option.textContent = profileOptionLabel(profile);
+          clubProfileInput.appendChild(option);
+        });
+
+        clubProfileInput.disabled = false;
+        clubProfileInput.value = profiles[0].id;
+        renderSelectedProfile(clubProfileInput.value);
+        submitBtn.disabled = false;
+      }
+
+      async function loadClubProfiles() {
+        submitBtn.disabled = true;
+        clubProfileInput.disabled = true;
+        const clubsJsonUrl = appUrl("static/clubs.json");
+
+        try {
+          const response = await fetch(clubsJsonUrl, {
+            cache: "no-store",
+          });
+          if (!response.ok) {
+            throw new Error(
+              `Unable to load club profiles (${response.status})`,
+            );
+          }
+
+          const payload = await response.json();
+          const rawProfiles = Array.isArray(payload?.profiles)
+            ? payload.profiles
+            : Array.isArray(payload)
+              ? payload
+              : [];
+
+          profiles = rawProfiles
+            .map(normalizeProfile)
+            .filter((profile) => profile.id && profile.club_name);
+
+          setProfileOptions();
+        } catch (_error) {
+          profiles = [];
+          setProfileOptions();
+          setStatus(
+            `Could not load clubs.json. Check ${clubsJsonUrl}`,
+            "error",
+          );
+        }
+      }
+
+      clubProfileInput.addEventListener("change", () => {
+        renderSelectedProfile(clubProfileInput.value);
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const file = fileInput.files?.[0];
+        if (!file) {
+          setStatus("Please choose a CSV file first.", "error");
+          return;
+        }
+
+        const projectName = String(projectNameInput.value || "").trim();
+        if (!projectName) {
+          setStatus("Please enter a project name.", "error");
+          return;
+        }
+
+        const selectedClubId = clubProfileInput.value;
+
+        const payload = new FormData();
+        payload.append("file", file);
+        payload.append("club_profile_id", selectedClubId);
+        payload.append("project_name", projectName);
+
+        submitBtn.disabled = true;
+        setStatus(
+          "Scraping pages and generating PDF. This may take a while...",
+          "pending",
+        );
+
+        try {
+          const response = await fetch(appUrl("generate-costing"), {
+            method: "POST",
+            body: payload,
+          });
+
+          if (!response.ok) {
+            let errorMessage = `Request failed (${response.status})`;
+            try {
+              const data = await response.json();
+              if (data?.detail) {
+                errorMessage = data.detail;
+              }
+            } catch (_unused) {
+              // Keep generic fallback text.
+            }
+            throw new Error(errorMessage);
+          }
+
+          const blob = await response.blob();
+          const href = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = href;
+          link.download = "Proposed_Budget.pdf";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          URL.revokeObjectURL(href);
+
+          setStatus(
+            "PDF generated. Download should start automatically.",
+            "success",
+          );
+        } catch (error) {
+          const message =
+            error instanceof Error
+              ? error.message
+              : "Unexpected error while generating report.";
+          setStatus(message, "error");
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      loadClubProfiles();
+    </script>
+  </body>
 </html>
